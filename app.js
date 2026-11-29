@@ -1,7 +1,8 @@
 import { MAX_BYTES, emptyState, canonical, playerKey, validateState, parseJSON, parseTeams, parseScores, classifyScoreCSV, parseFinal, importRound, weekendDate, league, singles, finalTable, csvCell, reportHTML, assignments, isHeld, rosterStatus, replaceTeams, editTeam, cumulativeSingles, cumulativeSinglesCSV, leagueMovement } from './core.js?v=20261115-1';
 import { readDraft, saveDraft, readBaseline, STORAGE_KEY, BASELINE_KEY } from './storage.js';
 import { synchroniseDraft, protectPublishedHistory } from './publication.js';
-import { createLeaderboardPDF, createSinglesPDF } from './leaderboard-pdf.js?v=20261122-2';
+import { createLeaderboardPDF, createSinglesPDF, leaderboardPDFModel } from './leaderboard-pdf.js?v=20261122-2';
+import { publishedTeamPDFURL } from './published-pdf.js?v=20261129-1';
 import { weekendCards } from './leaderboard-layout.js';
 import { memberUpdate } from './member-update.js';
 import { ECLECTIC_HOLES, ECLECTIC_PARS, ECLECTIC_CATEGORIES, eclecticFingerprint, validateEclectic, eclecticStandings, eclecticDisplayRows, eclecticCategory, eclecticSubtotal, eclecticInsights, playingHandicapLabel } from './eclectic.js?v=20261122-5';
@@ -320,6 +321,14 @@ async function exportTeamPDF(format) {
   $('export-leaderboard-pdf').textContent = 'Preparing PDF...';
   message('Preparing your leaderboard PDF on this device...');
   try {
+    if (mode === 'published' && context.audience === 'members' && format === 'detail') {
+      const { filename } = leaderboardPDFModel(state, context);
+      const url = await publishedTeamPDFURL(state, filename);
+      const anchor = element('a'); anchor.href = url; anchor.download = filename;
+      document.body.append(anchor); anchor.click(); anchor.remove();
+      message(`Download requested: ${filename}. This is the named published PDF.`);
+      return;
+    }
     const { filename, buffer } = await createLeaderboardPDF(state, context);
     download(filename, buffer, 'application/pdf');
   } finally {

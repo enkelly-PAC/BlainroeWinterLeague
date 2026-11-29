@@ -5,6 +5,8 @@ import { EventEmitter } from 'node:events';
 import { emptyState, league } from '../core.js';
 import { STORAGE_KEY, BASELINE_KEY } from '../storage.js';
 import { publicationThrough } from './publication-fixture.js';
+import { publishedPDFFingerprint } from '../published-pdf.js';
+import { leaderboardPDFModel } from '../leaderboard-pdf.js';
 
 async function rosterFixture() {
   const state = JSON.parse(await readFile(new URL('../data/published.json', import.meta.url), 'utf8'));
@@ -779,6 +781,29 @@ test('main PDF download follows the visible published or saved draft and never e
   assert.match(JSON.stringify(definitions.at(-1)), /CANCELLED/);
   assert.match(definitions.at(-1).info.subject, /PUBLISHED/);
   assert.doesNotMatch(JSON.stringify(definitions.at(-1)), /99 H/);
+});
+
+test('published member Team download uses the named file and rejects a stale PDF instead of downloading a blob', async t => {
+  const state = sortingFixture();
+  const { $, downloads } = await workspace(t, null, state);
+  const { filename } = leaderboardPDFModel(state, { mode: 'published', audience: 'members', format: 'detail' });
+  const manifest = { version: 1, stateFingerprint: await publishedPDFFingerprint(state), team: { filename } };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    if (String(url).endsWith('/data/pdfs/manifest.json')) return { ok: true, text: async () => JSON.stringify(manifest) };
+    if (options?.method === 'HEAD') return { ok: true, headers: new Headers({ 'content-type': 'application/pdf' }) };
+    return originalFetch(url, options);
+  };
+  await $('member-team-pdf').emit('click');
+  assert.equal(downloads.at(-1).download, filename);
+  assert.ok(downloads.at(-1).href.endsWith(`/data/pdfs/${filename}`));
+  assert.ok(!downloads.at(-1).href.startsWith('blob:'));
+  const count = downloads.length;
+  manifest.stateFingerprint = 'outdated';
+  await $('member-team-pdf').emit('click');
+  assert.equal(downloads.length, count);
+  assert.match($('status').textContent, /does not match/);
+  assert.equal($('member-team-pdf').disabled, false);
 });
 
 test('PDF export is disabled with an explanation when no team list is available', async t => {
