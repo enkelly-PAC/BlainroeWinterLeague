@@ -16,6 +16,16 @@ Public results read `data/published.json`. Uploads and committee tools change on
 
 ## Weekly accumulated results
 
+### Round 5 publication
+
+Round 5, played on **28 and 29 November 2026**, extends the unchanged first four weekends. Its net aggregate has **154 entries and 145 accepted cards: 111 matched, 34 unmatched and 0 held**. Seven no-return rows and two scored DQs are excluded. Saturday has 53 entries (49 accepted); Sunday has 101 (96 accepted). Both days' detailed scorecards reconcile every accepted net score.
+
+The shared publication now has **785 accepted cards and 224 cumulative Singles players**. **Team 7 leads on 239 points**, followed by Team 17 on 236; Teams 20 and 27 share third on 233. Eamonn Harrington leads Singles on 124. Qualification remains incomplete, with all five weekends counting and no early discards. Both member PDFs include Round 5.
+
+Gross and Nett Eclectic were rebuilt from both days and the authoritative net aggregate for every weekend, including the corrected Round 2 sources. Their matching fingerprint covers all 785 accepted cards: **224 players, 187 complete and 37 incomplete**. Barry Whelan, Brian Sammon, Chris Sheehy, Joshua McCall, Luke Byrne and Michael Geraghty Jnr share the gross lead on 43; Mark Lester retains the as-played nett lead on 36. Raw source CSVs remain private and unchanged.
+
+Historical Round 4 regression checks below retain their four-weekend snapshot. Current publication and eclectic tests cover Round 5. Set `R4_RESULTS_DIR` to the private Results folder to verify all five weekends against the original source files.
+
 ### Gross and Net Eclectic
 
 The primary tabs are **Team leaderboard**, **Singles**, **Gross Eclectic**, **Nett Eclectic**, **Gross Insights**, and **Nett Insights**, followed by More views and admin. Team remains the default. Both eclectic tables use the existing sortable columns, keyboard tab navigation and horizontal scrolling controls. They do not add PDFs, newsletter content or exports.

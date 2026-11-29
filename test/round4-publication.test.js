@@ -10,7 +10,11 @@ import { createLeaderboardPDF, createSinglesPDF, leaderboardPDFDocument, singles
 import { weekendCards } from '../leaderboard-layout.js';
 import { buildUpdate } from '../tools/update-results.mjs';
 
-const publication = () => readFile(new URL('../data/published.json', import.meta.url), 'utf8').then(parseJSON);
+const publication = async () => {
+  const state = parseJSON(await readFile(new URL('../data/published.json', import.meta.url), 'utf8'));
+  state.rounds = state.rounds.filter(round => round.date <= '2026-11-21');
+  return state;
+};
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const aggregateName = 'Competition Report (Aggregated Net Result) - Spirit Ford - Mens Winter League - Round 4 - Sunday 22 November 2026.csv';
 
@@ -166,6 +170,7 @@ test('integrated Team PDF preserves three-round A4 widths and all ten-round or o
 
 test('final R4 produces real branded member Team and cumulative Singles PDF buffers', async t => {
   const state = await publication();
+  const current = parseJSON(await readFile(new URL('../data/published.json', import.meta.url), 'utf8'));
   const sandbox = { setTimeout, clearTimeout, console, navigator: { userAgent: 'Node PDF verification' } };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
@@ -208,7 +213,9 @@ test('final R4 produces real branded member Team and cumulative Singles PDF buff
   for (const [result, pages, through] of [
     [await createLeaderboardPDF(state, { audience: 'members', format: 'detail' }), 1, '2026-11-21'],
     [await createLeaderboardPDF(syntheticSeason(state, 10), { audience: 'members', format: 'detail' }), 1, '2027-01-02'],
-    [await createSinglesPDF(state, {}), 5, '2026-11-21']
+    [await createSinglesPDF(state, {}), 5, '2026-11-21'],
+    [await createLeaderboardPDF(current, { audience: 'members', format: 'detail' }), 1, '2026-11-28'],
+    [await createSinglesPDF(current, {}), 10, '2026-11-28']
   ]) {
     const buffer = Buffer.from(result.buffer), raw = buffer.toString('latin1');
     assert.equal(buffer.subarray(0, 8).toString(), '%PDF-1.3');

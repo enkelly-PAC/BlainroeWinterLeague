@@ -3510,6 +3510,739 @@
           "handicap": 17
         }
       ]
+    },
+    {
+      "date": "2026-11-28",
+      "name": "Spirit Ford - Mens Winter League Round 5",
+      "qualifying": true,
+      "canceled": false,
+      "cards": [
+        {
+          "player": "O'Neill, Paul",
+          "score": 31,
+          "handicap": 19
+        },
+        {
+          "player": "Doolan, Alan",
+          "score": 29,
+          "handicap": 6
+        },
+        {
+          "player": "Purcell, Brian",
+          "score": 27,
+          "handicap": 7
+        },
+        {
+          "player": "Bermingham, John",
+          "score": 26,
+          "handicap": 5
+        },
+        {
+          "player": "Ryan, Terence",
+          "score": 26,
+          "handicap": 5
+        },
+        {
+          "player": "Heffernan, Liam",
+          "score": 24,
+          "handicap": 3
+        },
+        {
+          "player": "Kiely, Jamie",
+          "score": 24,
+          "handicap": 4
+        },
+        {
+          "player": "Geraghty Jnr, Michael",
+          "score": 24,
+          "handicap": 3
+        },
+        {
+          "player": "Leonard, Conor",
+          "score": 23,
+          "handicap": -1
+        },
+        {
+          "player": "McCoy, David",
+          "score": 23,
+          "handicap": 2
+        },
+        {
+          "player": "Kelly, Richard",
+          "score": 23,
+          "handicap": 3
+        },
+        {
+          "player": "Geraghty, David",
+          "score": 23,
+          "handicap": 1
+        },
+        {
+          "player": "Neiland, Michael",
+          "score": 22,
+          "handicap": 7
+        },
+        {
+          "player": "Sammon, Brian",
+          "score": 22,
+          "handicap": 2
+        },
+        {
+          "player": "O'Keefe, Peter",
+          "score": 22,
+          "handicap": 6
+        },
+        {
+          "player": "Sheehy, Chris",
+          "score": 22,
+          "handicap": 2
+        },
+        {
+          "player": "Nolan, David",
+          "score": 22,
+          "handicap": 4
+        },
+        {
+          "player": "Baker, Kevin",
+          "score": 22,
+          "handicap": 5
+        },
+        {
+          "player": "Fahey, Rory",
+          "score": 22,
+          "handicap": 4
+        },
+        {
+          "player": "Downey, Samuel",
+          "score": 22,
+          "handicap": 2
+        },
+        {
+          "player": "Allen, Greg",
+          "score": 21,
+          "handicap": 6
+        },
+        {
+          "player": "Kiersey, Robert",
+          "score": 21,
+          "handicap": 6
+        },
+        {
+          "player": "McKenna, Dermot B",
+          "score": 21,
+          "handicap": 3
+        },
+        {
+          "player": "Geraghty, Graham",
+          "score": 21,
+          "handicap": 7
+        },
+        {
+          "player": "Byrne, Luke",
+          "score": 21,
+          "handicap": 1
+        },
+        {
+          "player": "Whelan, Craig",
+          "score": 21,
+          "handicap": 6
+        },
+        {
+          "player": "O'Brien, Alan",
+          "score": 21,
+          "handicap": 6
+        },
+        {
+          "player": "Ryan, Kieran",
+          "score": 20,
+          "handicap": 4
+        },
+        {
+          "player": "Baker, Pat",
+          "score": 19,
+          "handicap": 6
+        },
+        {
+          "player": "O'Reilly, Finn",
+          "score": 19,
+          "handicap": 7
+        },
+        {
+          "player": "Kavanagh, Darragh",
+          "score": 17,
+          "handicap": 3
+        },
+        {
+          "player": "McCall, Joshua",
+          "score": 17,
+          "handicap": 0
+        },
+        {
+          "player": "Brown, Ian",
+          "score": 16,
+          "handicap": 5
+        },
+        {
+          "player": "Whelan, Barry",
+          "score": 16,
+          "handicap": 2
+        },
+        {
+          "player": "Pickerill, Robert",
+          "score": 16,
+          "handicap": 2
+        },
+        {
+          "player": "Porter, James",
+          "score": 15,
+          "handicap": 6
+        },
+        {
+          "player": "Fitzpatrick, Dylan",
+          "score": 15,
+          "handicap": 6
+        },
+        {
+          "player": "Pickerill, David",
+          "score": 10,
+          "handicap": 7
+        },
+        {
+          "player": "Harrington, Eamonn",
+          "score": 26,
+          "handicap": 10
+        },
+        {
+          "player": "Marren, Padraic",
+          "score": 26,
+          "handicap": 9
+        },
+        {
+          "player": "McDonnell, Brian",
+          "score": 25,
+          "handicap": 7
+        },
+        {
+          "player": "O'Neill, Michael Anthony",
+          "score": 24,
+          "handicap": 8
+        },
+        {
+          "player": "Feeley, Don",
+          "score": 24,
+          "handicap": 9
+        },
+        {
+          "player": "Pembrey, Gavin",
+          "score": 24,
+          "handicap": 10
+        },
+        {
+          "player": "Doyle, Don",
+          "score": 23,
+          "handicap": 8
+        },
+        {
+          "player": "Woods, David",
+          "score": 23,
+          "handicap": 9
+        },
+        {
+          "player": "Timon, Con",
+          "score": 23,
+          "handicap": 8
+        },
+        {
+          "player": "Seymour, William",
+          "score": 23,
+          "handicap": 9
+        },
+        {
+          "player": "Pippet, Damian",
+          "score": 23,
+          "handicap": 8
+        },
+        {
+          "player": "Kenna, DJ",
+          "score": 23,
+          "handicap": 10
+        },
+        {
+          "player": "Fitzpatrick, Liam",
+          "score": 22,
+          "handicap": 7
+        },
+        {
+          "player": "Hanway, David",
+          "score": 22,
+          "handicap": 8
+        },
+        {
+          "player": "Sheridan, Luke",
+          "score": 21,
+          "handicap": 9
+        },
+        {
+          "player": "Higgins, Niall",
+          "score": 21,
+          "handicap": 7
+        },
+        {
+          "player": "Kelly, Enda",
+          "score": 20,
+          "handicap": 7
+        },
+        {
+          "player": "Nelson, Billy",
+          "score": 20,
+          "handicap": 10
+        },
+        {
+          "player": "Roche, David",
+          "score": 20,
+          "handicap": 7
+        },
+        {
+          "player": "Alger, Sean",
+          "score": 20,
+          "handicap": 10
+        },
+        {
+          "player": "Lawlor, Conor",
+          "score": 20,
+          "handicap": 7
+        },
+        {
+          "player": "Reid, Alan",
+          "score": 19,
+          "handicap": 8
+        },
+        {
+          "player": "O'Malley, Gerard",
+          "score": 19,
+          "handicap": 9
+        },
+        {
+          "player": "McElhinney, Mark",
+          "score": 19,
+          "handicap": 9
+        },
+        {
+          "player": "Doyle, Patrick",
+          "score": 19,
+          "handicap": 9
+        },
+        {
+          "player": "Farrell, Michael",
+          "score": 18,
+          "handicap": 8
+        },
+        {
+          "player": "Phelan, James",
+          "score": 17,
+          "handicap": 8
+        },
+        {
+          "player": "Townsend, Trevor",
+          "score": 16,
+          "handicap": 8
+        },
+        {
+          "player": "Newsome, Shane",
+          "score": 16,
+          "handicap": 8
+        },
+        {
+          "player": "Burgess, Peter",
+          "score": 16,
+          "handicap": 9
+        },
+        {
+          "player": "Beacom, Ross",
+          "score": 16,
+          "handicap": 9
+        },
+        {
+          "player": "Kelly, Thomas",
+          "score": 15,
+          "handicap": 10
+        },
+        {
+          "player": "Healy, Kevin",
+          "score": 15,
+          "handicap": 8
+        },
+        {
+          "player": "Duffy, Mick",
+          "score": 15,
+          "handicap": 9
+        },
+        {
+          "player": "Campbell, Neil",
+          "score": 14,
+          "handicap": 10
+        },
+        {
+          "player": "Conroy, Kevin",
+          "score": 8,
+          "handicap": 9
+        },
+        {
+          "player": "Noctor, James",
+          "score": 30,
+          "handicap": 13
+        },
+        {
+          "player": "McConnell, Scott",
+          "score": 26,
+          "handicap": 11
+        },
+        {
+          "player": "Kelly, Edward",
+          "score": 25,
+          "handicap": 11
+        },
+        {
+          "player": "Thornbury, Gavin",
+          "score": 25,
+          "handicap": 14
+        },
+        {
+          "player": "Neiland, Joe",
+          "score": 22,
+          "handicap": 12
+        },
+        {
+          "player": "Forsyth, Kevin",
+          "score": 22,
+          "handicap": 12
+        },
+        {
+          "player": "Keogh, Fergal",
+          "score": 22,
+          "handicap": 13
+        },
+        {
+          "player": "O'Neill, Ruben",
+          "score": 22,
+          "handicap": 10
+        },
+        {
+          "player": "Halion, Colin",
+          "score": 22,
+          "handicap": 13
+        },
+        {
+          "player": "Higgins, Brian",
+          "score": 21,
+          "handicap": 11
+        },
+        {
+          "player": "Bonus, Philip",
+          "score": 21,
+          "handicap": 12
+        },
+        {
+          "player": "Lynch, Colm",
+          "score": 21,
+          "handicap": 12
+        },
+        {
+          "player": "Fahy, Noel",
+          "score": 21,
+          "handicap": 11
+        },
+        {
+          "player": "McConnell, Owen",
+          "score": 20,
+          "handicap": 12
+        },
+        {
+          "player": "Mulqueen, John",
+          "score": 20,
+          "handicap": 12
+        },
+        {
+          "player": "Curran, Frank",
+          "score": 20,
+          "handicap": 11
+        },
+        {
+          "player": "Moran, Ray",
+          "score": 20,
+          "handicap": 12
+        },
+        {
+          "player": "Heffernan, Pat",
+          "score": 20,
+          "handicap": 11
+        },
+        {
+          "player": "Rawl, Calum",
+          "score": 20,
+          "handicap": 10
+        },
+        {
+          "player": "Hughes, Derek",
+          "score": 20,
+          "handicap": 10
+        },
+        {
+          "player": "Hume, Andrew",
+          "score": 19,
+          "handicap": 12
+        },
+        {
+          "player": "O'Mahony, Denis",
+          "score": 19,
+          "handicap": 13
+        },
+        {
+          "player": "Lawlor, Ronan",
+          "score": 18,
+          "handicap": 10
+        },
+        {
+          "player": "O'Brien, Ian",
+          "score": 18,
+          "handicap": 12
+        },
+        {
+          "player": "O'Connor, Brian",
+          "score": 18,
+          "handicap": 10
+        },
+        {
+          "player": "Moore, Declan",
+          "score": 18,
+          "handicap": 11
+        },
+        {
+          "player": "Owens, Colin",
+          "score": 17,
+          "handicap": 10
+        },
+        {
+          "player": "Dunne, Alan",
+          "score": 17,
+          "handicap": 10
+        },
+        {
+          "player": "Deignan, Paul F",
+          "score": 16,
+          "handicap": 13
+        },
+        {
+          "player": "McGuinness, Ger",
+          "score": 16,
+          "handicap": 11
+        },
+        {
+          "player": "Mulqueen, David",
+          "score": 16,
+          "handicap": 12
+        },
+        {
+          "player": "Gaynor, Ned",
+          "score": 15,
+          "handicap": 12
+        },
+        {
+          "player": "Lang, Graeme",
+          "score": 14,
+          "handicap": 12
+        },
+        {
+          "player": "Daly, John",
+          "score": 14,
+          "handicap": 12
+        },
+        {
+          "player": "Graham, Jim",
+          "score": 12,
+          "handicap": 13
+        },
+        {
+          "player": "Power, Colm",
+          "score": 12,
+          "handicap": 11
+        },
+        {
+          "player": "Doyle, J. C.",
+          "score": 24,
+          "handicap": 15
+        },
+        {
+          "player": "Thornbury, Tony",
+          "score": 23,
+          "handicap": 19
+        },
+        {
+          "player": "Long, Paul",
+          "score": 23,
+          "handicap": 17
+        },
+        {
+          "player": "Brown, David",
+          "score": 23,
+          "handicap": 21
+        },
+        {
+          "player": "Moriarty, Dan",
+          "score": 22,
+          "handicap": 17
+        },
+        {
+          "player": "Keogh, Stephen",
+          "score": 20,
+          "handicap": 14
+        },
+        {
+          "player": "Slattery, John",
+          "score": 20,
+          "handicap": 15
+        },
+        {
+          "player": "Diggin, Mark",
+          "score": 19,
+          "handicap": 14
+        },
+        {
+          "player": "Connor, Brian J.",
+          "score": 19,
+          "handicap": 20
+        },
+        {
+          "player": "Morgan, Michael",
+          "score": 19,
+          "handicap": 15
+        },
+        {
+          "player": "Timmins, Barry",
+          "score": 19,
+          "handicap": 20
+        },
+        {
+          "player": "Kilty, Ray",
+          "score": 19,
+          "handicap": 22
+        },
+        {
+          "player": "Kearns, Nicholas",
+          "score": 18,
+          "handicap": 21
+        },
+        {
+          "player": "Ryan, Bill",
+          "score": 18,
+          "handicap": 15
+        },
+        {
+          "player": "McCrystal, Eugene",
+          "score": 18,
+          "handicap": 15
+        },
+        {
+          "player": "O'Brien, Tim",
+          "score": 18,
+          "handicap": 17
+        },
+        {
+          "player": "O'Malley, Dominic",
+          "score": 18,
+          "handicap": 17
+        },
+        {
+          "player": "O'Neill, Seamus",
+          "score": 18,
+          "handicap": 16
+        },
+        {
+          "player": "O'Neill Snr., Michael",
+          "score": 18,
+          "handicap": 16
+        },
+        {
+          "player": "Sheehy, Pat",
+          "score": 18,
+          "handicap": 16
+        },
+        {
+          "player": "Collins, Declan",
+          "score": 17,
+          "handicap": 22
+        },
+        {
+          "player": "O'Reilly, Brian",
+          "score": 17,
+          "handicap": 16
+        },
+        {
+          "player": "Cummins, Timothy",
+          "score": 17,
+          "handicap": 18
+        },
+        {
+          "player": "Smyth, David",
+          "score": 17,
+          "handicap": 15
+        },
+        {
+          "player": "O'Brien, Hugh",
+          "score": 16,
+          "handicap": 26
+        },
+        {
+          "player": "Flannery, Liam",
+          "score": 15,
+          "handicap": 18
+        },
+        {
+          "player": "Byrne, Nicholas",
+          "score": 15,
+          "handicap": 19
+        },
+        {
+          "player": "Dowdall, Frank",
+          "score": 15,
+          "handicap": 15
+        },
+        {
+          "player": "Lawlor, Martin",
+          "score": 14,
+          "handicap": 15
+        },
+        {
+          "player": "Seymour, David",
+          "score": 13,
+          "handicap": 19
+        },
+        {
+          "player": "Sparling, David",
+          "score": 12,
+          "handicap": 17
+        },
+        {
+          "player": "Leonard, Dean",
+          "score": 12,
+          "handicap": 14
+        },
+        {
+          "player": "Hawes, Gerry",
+          "score": 10,
+          "handicap": 14
+        },
+        {
+          "player": "Sherwin, Derek",
+          "score": 8,
+          "handicap": 18
+        },
+        {
+          "player": "O'Dowd, Thomas",
+          "score": 8,
+          "handicap": 16
+        }
+      ]
     }
   ],
   "final": null

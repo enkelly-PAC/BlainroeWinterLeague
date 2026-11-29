@@ -146,17 +146,17 @@ test('real Winter insights exactly reconcile independent category totals and com
   const state = JSON.parse(await readFile(new URL('../data/published.json', import.meta.url), 'utf8'));
   const data = JSON.parse(await readFile(new URL('../data/eclectic.json', import.meta.url), 'utf8'));
   for (const [field, expected, average, composite] of [
-    ['gross', [2, 167, 1065, 943, 312, 61], 9695 / 179, 36],
-    ['net', [91, 882, 1188, 351, 37, 1], 7920 / 179, 25]
+    ['gross', [2, 196, 1162, 921, 271, 63], 9962 / 187, 36],
+    ['net', [108, 983, 1197, 293, 34, 0], 8102 / 187, 23]
   ]) {
     const stats = eclecticInsights(state, data, field);
-    assert.equal(stats.complete, 179);
-    assert.equal(stats.incomplete, 40);
-    assert.equal(stats.recorded, 2550);
+    assert.equal(stats.complete, 187);
+    assert.equal(stats.incomplete, 37);
+    assert.equal(stats.recorded, 2615);
     assert.deepEqual(Object.values(stats.categories), expected);
     assert.equal(stats.averageTotal, average);
     assert.equal(stats.compositeTotal, composite);
-    assert.equal(stats.oneToGo.length, 19);
+    assert.equal(stats.oneToGo.length, 17);
     for (let i = 0; i < 12; i++) {
       const values = data.players.map(row => row[field][i]).filter(value => value !== null);
       assert.equal(stats.holes[i].count, values.length);
@@ -166,7 +166,7 @@ test('real Winter insights exactly reconcile independent category totals and com
   }
   assert.deepEqual(eclecticInsights(state, data, 'gross').hardest.map(hole => hole.hole), [2, 6, 10]);
   assert.deepEqual(eclecticInsights(state, data, 'net').easiest.map(hole => hole.hole), [15, 3, 8]);
-  assert.equal(eclecticInsights(state, data, 'net').threeUnder.length, 1);
+  assert.equal(eclecticInsights(state, data, 'net').threeUnder.length, 2);
 });
 
 test('as-played net minima can use a different round than gross minima and preserve numeric zero-point holes', async () => {
@@ -246,25 +246,25 @@ test('fingerprint invalidates changed accepted cards, roster, bindings or qualif
   assert.throws(() => eclecticArguments(['--gross-file']), /Missing value/);
 });
 
-test('published R1 to R4 eclectic matches verified individual oracles without changing net publication', async () => {
+test('published R1 to R5 eclectic matches verified individual oracles without changing net publication', async () => {
   const state = JSON.parse(await readFile(new URL('../data/published.json', import.meta.url), 'utf8'));
   const data = JSON.parse(await readFile(new URL('../data/eclectic.json', import.meta.url), 'utf8'));
   validateEclectic(data, state, await eclecticFingerprint(state));
-  assert.equal(data.acceptedCards, 640);
-  assert.deepEqual(data.coverage.map(round => round.acceptedCards), [165, 162, 165, 148]);
-  for (const [field, totals] of [['gross', [49, 52, 50]], ['net', [42, 43, 40]]]) {
+  assert.equal(data.acceptedCards, 785);
+  assert.deepEqual(data.coverage.map(round => round.acceptedCards), [165, 162, 165, 148, 145]);
+  for (const [field, totals] of [['gross', [48, 51, 50]], ['net', [41, 42, 40]]]) {
     const table = eclecticStandings(state, data, field);
-    assert.equal(table.rows.length, 219);
-    assert.equal(table.complete, 179);
-    assert.equal(table.incomplete, 40);
+    assert.equal(table.rows.length, 224);
+    assert.equal(table.complete, 187);
+    assert.equal(table.incomplete, 37);
     assert.deepEqual(['Enda Kelly', 'Ross Beacom', 'Alan Dunne'].map(player => table.rows.find(row => row.player === player).total), totals);
   }
   assert.deepEqual(eclecticStandings(state, data, 'gross').rows.filter(row => row.rank === 1).map(row => [row.player, row.total]),
-    [['Barry Whelan', 43], ['Brian Sammon', 43], ['Joshua McCall', 43]]);
+    [['Barry Whelan', 43], ['Brian Sammon', 43], ['Chris Sheehy', 43], ['Joshua McCall', 43], ['Luke Byrne', 43], ['Michael Geraghty Jnr', 43]]);
   assert.equal(eclecticStandings(state, data, 'net').rows[0].player, 'Mark Lester');
   assert.equal(eclecticStandings(state, data, 'net').rows[0].total, 36);
-  assert.equal(data.players.filter(row => Number.isInteger(row.latestPlayingHandicap?.value)).length, 219);
-  assert.equal(data.players.filter(row => row.latestPlayingHandicap.date >= '2026-11-14' && row.latestPlayingHandicap.date <= '2026-11-15').length, 39);
+  assert.equal(data.players.filter(row => Number.isInteger(row.latestPlayingHandicap?.value)).length, 224);
+  assert.equal(data.players.filter(row => row.latestPlayingHandicap.date >= '2026-11-14' && row.latestPlayingHandicap.date <= '2026-11-15').length, 17);
   assert.deepEqual(['endakelly', 'rossbeacom', 'alandunne'].map(key => data.players.find(row => row.key === key).latestPlayingHandicap.value), [7, 9, 10]);
   for (const row of data.players)
     assert.deepEqual(Object.keys(row).sort(), ['gross', 'key', 'latestPlayingHandicap', 'net']);
@@ -312,12 +312,14 @@ test('private authoritative scorecards reproduce the complete published derived 
   const gross = ['WL1-Competition Scorecards-AltDay.csv', 'WL1-Competition Scorecards.csv',
     'WL-Rd2-Scorecards-Updated-AltDay-Competition Scorecards.csv', 'WL-Rd2-Scorecards-Updated-Sunday-Competition Scorecards.csv',
     'WL-Rd3-Competition Scorecards-ALTDAY.csv', 'WL-Rd3-Competition Scorecards-SUNDAY.csv',
-    'WL-Rd4-AltDay-Competition Scorecards.csv', 'WL-Rd4-Sunday-Competition Scorecards.csv'];
+    'WL-Rd4-AltDay-Competition Scorecards.csv', 'WL-Rd4-Sunday-Competition Scorecards.csv',
+    'WL-Rd5-AltDay-Competition  Scorecards.csv', 'WL-Rd5-Sunday-Competition Scorecards.csv'];
   const net = [
     'Competition Report (Aggregated Net Result) - Mens Winter League singles - R1 - Alt Day - Sunday 1 November 2026.csv',
     'UPDATEDBYRAYNOVEMBER12-Competition Report (Aggregated Net Result) - Spirit Ford - Mens Winter League Round 2 - Sunday 8 November 2026.csv',
     'Competition Report (Aggregated Net Result) - Spirit Ford - Mens Winter League Round 3 - Sunday 15 November 2026.csv',
-    'Competition Report (Aggregated Net Result) - Spirit Ford - Mens Winter League - Round 4 - Sunday 22 November 2026.csv'
+    'Competition Report (Aggregated Net Result) - Spirit Ford - Mens Winter League - Round 4 - Sunday 22 November 2026.csv',
+    'WL-Rd5-Competition Report (Aggregated Net Result) - Spirit Ford - Mens Winter League Round 5 - Sunday 29 November 2026.csv'
   ];
   const files = paths => Promise.all(paths.map(async file => ({ path: join(root, file), source: await readFile(join(root, file), 'utf8') })));
   const state = JSON.parse(await readFile(new URL('../data/published.json', import.meta.url), 'utf8'));

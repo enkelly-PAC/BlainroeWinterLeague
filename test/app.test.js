@@ -449,30 +449,30 @@ test('eclectic views show all verified rows, sort numeric holes, share scrolling
   const data = JSON.parse(await readFile(new URL('../data/eclectic.json', import.meta.url), 'utf8'));
   const { $, contents, setPublished, setEclectic } = await workspace(t, null, state, null, null, data);
   assert.equal($('league-panel').hidden, false);
-  assert.match($('gross-eclectic-summary').textContent, /219 players: 179 complete, 40 incomplete/);
+  assert.match($('gross-eclectic-summary').textContent, /224 players: 187 complete, 37 incomplete/);
   assert.match($('net-eclectic-provenance').textContent, new RegExp(data.sourceFingerprint));
   for (const field of ['gross', 'net']) {
     const id = `${field}-eclectic-table`;
     const endaName = field === 'gross' ? 'Enda Kelly' : 'Enda Kelly (7)';
     let view = renderedTable($, id);
-    assert.equal(view.rows.length, 219);
-    assert.equal(view.rows.find(row => row[1] === endaName)[17], field === 'gross' ? '49' : '42');
-    assert.equal(view.rows.find(row => row[1] === endaName)[2], '4');
+    assert.equal(view.rows.length, 224);
+    assert.equal(view.rows.find(row => row[1] === endaName)[17], field === 'gross' ? '48' : '41');
+    assert.equal(view.rows.find(row => row[1] === endaName)[2], '5');
     assert.deepEqual(view.head.children[0].children.map(cell => cell.children[0].children[0].textContent),
       ['Overall', 'Name', 'Rounds', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'Out', '10', '11', '15', 'In', field === 'gross' ? 'Gross' : 'Nett']);
     assert.deepEqual(view.head.children[1].children.map(cell => cell.textContent),
       ['', 'Par', '', '4', '4', '4', '5', '5', '4', '4', '3', '4', '37', '4', '4', '3', '11', '48']);
     const enda = view.body.children.find(row => row.children[1].textContent === endaName);
     if (field === 'net') {
-      assert.match(enda.children[1].getAttribute('aria-label'), /source card 2026-11-21.*Display only/);
+      assert.match(enda.children[1].getAttribute('aria-label'), /source card 2026-11-29.*Display only/);
       assert.ok(view.rows.some(row => row[1] === 'Joshua McCall (0)'));
       assert.ok(view.rows.some(row => row[1] === 'Declan Moriarty (+1)'));
     }
     assert.equal(enda.children[12].textContent, field === 'gross' ? '37' : '32');
-    assert.equal(enda.children[16].textContent, field === 'gross' ? '12' : '10');
+    assert.equal(enda.children[16].textContent, field === 'gross' ? '11' : '9');
     assert.match(enda.children[field === 'gross' ? 3 : 5].className, field === 'gross' ? /score-par/ : /score-eagle/);
     assert.match(enda.children[3].getAttribute('aria-label'), field === 'gross' ? /Gross hole 1.*par 4/ : /Nett hole 1.*Net relative to par/);
-    assert.equal(view.rows.find(row => field === 'gross' ? row[1] === 'Barry Timmins' : row[1].startsWith('Barry Timmins ('))[12], 'NA');
+    assert.equal(view.rows.find(row => field === 'gross' ? row[1] === 'Aidan Whelan' : row[1].startsWith('Aidan Whelan ('))[12], 'NA');
     assert.equal(view.rows.at(-1)[0], 'Unranked');
     assert.equal(view.rows.at(-1)[17], 'NA');
     await view.buttons[3].emit('click');
@@ -498,7 +498,7 @@ test('eclectic views show all verified rows, sort numeric holes, share scrolling
   setEclectic(legacy);
   await $('refresh').emit('click');
   const legacyName = renderedTable($, 'net-eclectic-table').rows.find(row => row[1] === 'Enda Kelly (Hcap unavailable)');
-  assert.equal(legacyName[17], '42');
+  assert.equal(legacyName[17], '41');
   assert.ok(renderedTable($, 'gross-eclectic-table').rows.some(row => row[1] === 'Enda Kelly'));
   assert.doesNotMatch(contents($('net-insights-content')), /Enda Kelly \(/);
   setEclectic(data);
@@ -522,14 +522,14 @@ test('eclectic views show all verified rows, sort numeric holes, share scrolling
   assert.match($('gross-eclectic-summary').textContent, /unavailable for local drafts/);
   assert.match($('net-insights-summary').textContent, /unavailable for local drafts/);
   await $('published-view').emit('click');
-  assert.match($('gross-eclectic-summary').textContent, /219 players/);
-  assert.match(contents($('gross-insights-content')), /2550/);
-  assert.match(contents($('net-insights-content')), /44\.2/);
+  assert.match($('gross-eclectic-summary').textContent, /224 players/);
+  assert.match(contents($('gross-insights-content')), /2615/);
+  assert.match(contents($('net-insights-content')), /43\.3/);
   assert.match(contents($('net-insights-content')), /Net 3 Under or Better/);
   const insightNode = id => $('net-insights-content').querySelectorAll('div').find(node => node.getAttribute('id') === id);
   let insightView = renderedTable(insightNode, 'net-insights-holes');
   assert.equal(insightView.rows.length, 12);
-  assert.equal(insightView.rows[0][3], '217');
+  assert.equal(insightView.rows[0][3], '220');
   await insightView.buttons[4].emit('click');
   insightView = renderedTable(insightNode, 'net-insights-holes');
   assert.equal(insightView.rows[0][0], '15');
@@ -537,7 +537,7 @@ test('eclectic views show all verified rows, sort numeric holes, share scrolling
   const sorted = insightView.rows;
   await $('published-view').emit('click');
   assert.deepEqual(renderedTable(insightNode, 'net-insights-holes').rows, sorted);
-  assert.equal(renderedTable($, 'net-eclectic-table').rows.find(row => row[1] === 'Enda Kelly (7)')[17], '42');
+  assert.equal(renderedTable($, 'net-eclectic-table').rows.find(row => row[1] === 'Enda Kelly (7)')[17], '41');
 });
 test('table headers sort numeric points and natural team names both ways without changing ranks or stored state', async t => {
   const state = sortingFixture(), original = JSON.stringify(state);
