@@ -530,6 +530,43 @@ test('aggregated net report handles unnamed player column, repeated sections, DQ
   ]);
   assert.deepEqual(result.omitted, { noReturn: 1, disqualified: 2 });
 });
+const membershipReport = aggregatedReport.split('\r\n').flatMap(row =>
+  /^"(?:\d+|-)","/.test(row) ? [row, `,"${row.startsWith('"2",') ? 'Wicklow' : 'Club Member'}",,,,,,,`] : [row]
+).join('\r\n');
+test('aggregated net report accepts attached Weekend 6 membership annotations without changing cards or exclusions', () => {
+  assert.deepEqual(parseScores(membershipReport), parseScores(aggregatedReport));
+  assert.throws(() => parseScores(membershipReport.replace('Processed = 6', 'Processed = 12')), /complete report/);
+  assert.throws(() => parseScores(membershipReport.replace('29 pts    (07)', '29 strokes')), /explicit pts/);
+  assert.throws(() => parseScores(membershipReport.replace('29 pts    (07)', '')), /explicit pts/);
+  assert.throws(() => parseScores(membershipReport.replace('Beta, Synthetic', 'Alpha, Synthetic')), /duplicate/);
+  assert.throws(() => parseScores(membershipReport.replace('"2","Beta,', '"-","Beta,')), /no explicit No Return or DQ/);
+});
+test('aggregated net report rejects unknown or malformed membership annotations', () => {
+  const annotation = ',"Club Member",,,,,,,';
+  for (const invalid of [
+    ',"Unknown Club",,,,,,,',
+    '"Club Member",,,,,,,,',
+    ',,"Club Member",,,,,,',
+    '"1","Club Member",,,,,,,',
+    ',"Club Member",,"29 pts (07)",,,,,',
+    ',"Club Member",,,,,,,,unexpected'
+  ]) {
+    assert.throws(() => parseScores(membershipReport.replace(annotation, invalid)), /Unexpected aggregated|explicit pts|complete report/, invalid);
+  }
+});
+test('aggregated net report rejects membership annotations not directly attached to one result', () => {
+  const annotation = ',"Club Member",,,,,,,';
+  for (const source of [
+    aggregatedReport.replace('"Overall Winners",', `${annotation}\r\n"Overall Winners",`),
+    aggregatedReport.replace('"Division 1",', `"Division 1",\r\n${annotation}`),
+    aggregatedReport.replace('"(Handicap Indexes up To 10.5)",', `"(Handicap Indexes up To 10.5)",\r\n${annotation}`),
+    aggregatedReport.replace('"Division 1",', `"Overall Position","","","Score (Play H'cap)","","","Countback","","",""\r\n${annotation}\r\n"Division 1",`),
+    membershipReport.replace(annotation, `${annotation}\r\n${annotation}`),
+    membershipReport.replace('"Division 2",', `${annotation}\r\n"Division 2",`)
+  ]) {
+    assert.throws(() => parseScores(source), /Unexpected aggregated/);
+  }
+});
 test('aggregated report refuses truncated records, malformed cards and unknown result rows', () => {
   assert.throws(() => parseScores(aggregatedReport.replace('Processed = 6', 'Processed = 7')), /complete report/);
   assert.throws(() => parseScores(aggregatedReport.replace('29 pts    (07)', '29 strokes')), /explicit pts/);

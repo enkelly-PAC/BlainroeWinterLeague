@@ -214,8 +214,8 @@ test('final R4 produces real branded member Team and cumulative Singles PDF buff
     [await createLeaderboardPDF(state, { audience: 'members', format: 'detail' }), 1, '2026-11-21'],
     [await createLeaderboardPDF(syntheticSeason(state, 10), { audience: 'members', format: 'detail' }), 1, '2027-01-02'],
     [await createSinglesPDF(state, {}), 5, '2026-11-21'],
-    [await createLeaderboardPDF(current, { audience: 'members', format: 'detail' }), 1, '2026-11-28'],
-    [await createSinglesPDF(current, {}), 10, '2026-11-28']
+    [await createLeaderboardPDF(current, { audience: 'members', format: 'detail' }), 1, '2026-12-12'],
+    [await createSinglesPDF(current, {}), 10, '2026-12-12']
   ]) {
     const buffer = Buffer.from(result.buffer), raw = buffer.toString('latin1');
     assert.equal(buffer.subarray(0, 8).toString(), '%PDF-1.3');

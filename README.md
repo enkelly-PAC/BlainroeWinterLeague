@@ -16,6 +16,24 @@ Public results read `data/published.json`. Uploads and committee tools change on
 
 ## Weekly accumulated results
 
+### Round 6 publication
+
+Weekend 6, played on **12 and 13 December 2026** (`2026-12-12`), extends the
+unchanged first five weekends. Its authoritative net aggregate supplies **130
+accepted cards**, excluding one no-return, with 96 team matches, 34 unmatched
+Singles cards and no held cards. Across six weekends there are **915 accepted
+cards and 228 Singles players**. Team 17 leads on 287, followed by Team 7 on 286
+and Team 28 on 281; Eamonn Harrington leads Singles on 151. Roster, identities
+and settings are unchanged. Qualification remains incomplete, with no discards.
+
+Both Weekend 6 scorecard days (49 and 82 raw cards) reconcile against the net
+report. Gross and Nett Eclectic each have 192 complete and 36 incomplete
+players; Brian Sammon leads Gross on 41 and Timothy Cummins leads Nett on 35.
+The named published Team PDF and its fingerprint manifest cover all six
+weekends. Aggregated reports now accept explicit `Club Member` or `Wicklow`
+membership annotations immediately after a player result; annotations never
+create cards or alter points.
+
 ### Round 5 publication
 
 Round 5, played on **28 and 29 November 2026**, extends the unchanged first four weekends. Its net aggregate has **154 entries and 145 accepted cards: 111 matched, 34 unmatched and 0 held**. Seven no-return rows and two scored DQs are excluded. Saturday has 53 entries (49 accepted); Sunday has 101 (96 accepted). Both days' detailed scorecards reconcile every accepted net score.

@@ -451,22 +451,22 @@ test('eclectic views show all verified rows, sort numeric holes, share scrolling
   const data = JSON.parse(await readFile(new URL('../data/eclectic.json', import.meta.url), 'utf8'));
   const { $, contents, setPublished, setEclectic } = await workspace(t, null, state, null, null, data);
   assert.equal($('league-panel').hidden, false);
-  assert.match($('gross-eclectic-summary').textContent, /224 players: 187 complete, 37 incomplete/);
+  assert.match($('gross-eclectic-summary').textContent, /228 players: 192 complete, 36 incomplete/);
   assert.match($('net-eclectic-provenance').textContent, new RegExp(data.sourceFingerprint));
   for (const field of ['gross', 'net']) {
     const id = `${field}-eclectic-table`;
     const endaName = field === 'gross' ? 'Enda Kelly' : 'Enda Kelly (7)';
     let view = renderedTable($, id);
-    assert.equal(view.rows.length, 224);
+    assert.equal(view.rows.length, 228);
     assert.equal(view.rows.find(row => row[1] === endaName)[17], field === 'gross' ? '48' : '41');
-    assert.equal(view.rows.find(row => row[1] === endaName)[2], '5');
+    assert.equal(view.rows.find(row => row[1] === endaName)[2], '6');
     assert.deepEqual(view.head.children[0].children.map(cell => cell.children[0].children[0].textContent),
       ['Overall', 'Name', 'Rounds', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'Out', '10', '11', '15', 'In', field === 'gross' ? 'Gross' : 'Nett']);
     assert.deepEqual(view.head.children[1].children.map(cell => cell.textContent),
       ['', 'Par', '', '4', '4', '4', '5', '5', '4', '4', '3', '4', '37', '4', '4', '3', '11', '48']);
     const enda = view.body.children.find(row => row.children[1].textContent === endaName);
     if (field === 'net') {
-      assert.match(enda.children[1].getAttribute('aria-label'), /source card 2026-11-29.*Display only/);
+      assert.match(enda.children[1].getAttribute('aria-label'), /source card 2026-12-12.*Display only/);
       assert.ok(view.rows.some(row => row[1] === 'Joshua McCall (0)'));
       assert.ok(view.rows.some(row => row[1] === 'Declan Moriarty (+1)'));
     }
@@ -524,14 +524,14 @@ test('eclectic views show all verified rows, sort numeric holes, share scrolling
   assert.match($('gross-eclectic-summary').textContent, /unavailable for local drafts/);
   assert.match($('net-insights-summary').textContent, /unavailable for local drafts/);
   await $('published-view').emit('click');
-  assert.match($('gross-eclectic-summary').textContent, /224 players/);
-  assert.match(contents($('gross-insights-content')), /2615/);
-  assert.match(contents($('net-insights-content')), /43\.3/);
+  assert.match($('gross-eclectic-summary').textContent, /228 players/);
+  assert.match(contents($('gross-insights-content')), /2668/);
+  assert.match(contents($('net-insights-content')), /42\.6/);
   assert.match(contents($('net-insights-content')), /Net 3 Under or Better/);
   const insightNode = id => $('net-insights-content').querySelectorAll('div').find(node => node.getAttribute('id') === id);
   let insightView = renderedTable(insightNode, 'net-insights-holes');
   assert.equal(insightView.rows.length, 12);
-  assert.equal(insightView.rows[0][3], '220');
+  assert.equal(insightView.rows[0][3], '224');
   await insightView.buttons[4].emit('click');
   insightView = renderedTable(insightNode, 'net-insights-holes');
   assert.equal(insightView.rows[0][0], '15');

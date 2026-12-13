@@ -7,7 +7,11 @@ import { leaderboardPDFDocument, singlesPDFDocument } from '../leaderboard-pdf.j
 import { weekendCards } from '../leaderboard-layout.js';
 import { buildUpdate } from '../tools/update-results.mjs';
 
-const publication = () => readFile(new URL('../data/published.json', import.meta.url), 'utf8').then(parseJSON);
+const publication = async () => {
+  const state = parseJSON(await readFile(new URL('../data/published.json', import.meta.url), 'utf8'));
+  state.rounds = state.rounds.filter(round => round.date <= '2026-11-28');
+  return state;
+};
 const reportName = 'WL-Rd5-Competition Report (Aggregated Net Result) - Spirit Ford - Mens Winter League Round 5 - Sunday 29 November 2026.csv';
 
 test('Round 5 retains all earlier results, excludes NR and DQ cards, and uses genuine cumulative ranks', async () => {

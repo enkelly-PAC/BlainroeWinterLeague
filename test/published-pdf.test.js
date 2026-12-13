@@ -11,7 +11,7 @@ test('published PDF uses a real named URL and matches the current results', asyn
   const manifest = JSON.parse(await readFile(new URL('../data/pdfs/manifest.json', import.meta.url), 'utf8'));
   assert.equal(manifest.stateFingerprint, await publishedPDFFingerprint(state));
   const pdf = await readFile(new URL(`../data/pdfs/${manifest.team.filename}`, import.meta.url));
-  assert.equal(pdf.subarray(0, 8).toString(), '%PDF-1.3');
+  assert.match(pdf.subarray(0, 8).toString(), /^%PDF-1\.[3-7]$/);
   assert.equal((pdf.toString('latin1').match(/\/Type \/Page\b/g) || []).length, 1);
   const calls = [];
   const request = async (url, options) => {

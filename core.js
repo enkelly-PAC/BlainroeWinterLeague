@@ -290,8 +290,12 @@ export function parseScores(source) {
       fail('Aggregated report must identify Net Scores. Use Competition Report (Aggregated Net Result).');
     const records = [];
     let reportedCount = null;
+    let membershipAllowed = false;
     for (const row of data) {
+      const followsResult = membershipAllowed;
+      membershipAllowed = false;
       const values = row.filter(Boolean), label = values[0] || '';
+      if (followsResult && row[0] === '' && values.length === 1 && ['Club Member', 'Wicklow'].includes(row[1])) continue;
       const count = label.match(/^Number of Cards Processed\s*=\s*(\d+)\b/i);
       if (count) { reportedCount = Number(count[1]); break; }
       if (values.length === 1 && /^(Competition Format|Ties|Disqualifications|Twos):$/i.test(label)) break;
@@ -303,6 +307,7 @@ export function parseScores(source) {
       if (!/^(?:\d+|-)$/u.test(row[0] || '')) fail('Unexpected aggregated result row. Use the complete Competition Report (Aggregated Net Result) CSV.');
       text(row[1], 'Aggregated result player');
       records.push(row);
+      membershipAllowed = true;
     }
     if (reportedCount !== null && reportedCount !== records.length)
       fail(`Aggregated report says ${reportedCount} cards processed but contains ${records.length} result rows. Use the complete report; no partial import was accepted.`);
