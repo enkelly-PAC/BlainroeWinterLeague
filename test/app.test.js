@@ -831,12 +831,14 @@ test('worst-two toggle reranks, marks omitted totals, hides movement and exports
   const saved = new Map(values), definitions = [];
   stubPDF(definitions);
   assert.equal($('worst-two-preview').checked, false);
+  assert.equal($('all-scores-view').checked, true);
   assert.equal(renderedTable($).rows[0][1], 'Team 2');
   $('pdf-format').value = 'latest';
   await $('pdf-format').emit('change');
   await renderedTable($).buttons[1].emit('click');
   $('worst-two-preview').checked = true;
   await $('worst-two-preview').emit('change');
+  assert.equal($('all-scores-view').checked, false);
   const view = renderedTable($);
   assert.deepEqual(view.rows.map(row => [row[0], row[1], row[5]]),
     [['1', 'Team 10', '60'], ['2', 'Team 2', '40'], ['3', 'Team 3', '0']]);
@@ -864,7 +866,8 @@ test('worst-two toggle reranks, marks omitted totals, hides movement and exports
       view.rows.map(row => [row[1], row[5]]));
   }
   $('worst-two-preview').checked = false;
-  await $('worst-two-preview').emit('change');
+  $('all-scores-view').checked = true;
+  await $('all-scores-view').emit('change');
   assert.equal(renderedTable($).rows[0][1], 'Team 2');
   assert.equal(renderedTable($).rows[0][5], '120');
   assert.equal($('member-team-pdf').textContent, 'Download Team standings PDF');
