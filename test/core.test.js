@@ -286,6 +286,68 @@ function fixture(totals = [[70, 60]], complete = false) {
   state.settings.complete = complete;
   return validateState(state);
 }
+test('worst-two preview reranks without completing qualification or mutating official settings and cards', () => {
+  const state = fixture([[60, 40], [null, 40], [0, 40]]);
+  state.settings.discardCount = 0;
+  state.rounds.push({ ...round(3, [0, 300], state.teams), canceled: true },
+    { ...round(4, [0, 300], state.teams), qualifying: false });
+  const before = structuredClone(state), official = league(state);
+  assert.equal(official.rows[0].team.name, 'Synthetic Team 2');
+  const preview = league(state, { worstTwoPreview: true });
+  assert.deepEqual(preview.rows.map(row => [row.team.name, row.rank, row.retained]), [
+    ['Synthetic Team 1', 1, 60], ['Synthetic Team 2', 2, 40]
+  ]);
+  assert.equal(preview.discardCount, 2);
+  assert.equal(preview.rounds.length, 3);
+  assert.deepEqual(preview.rows[0].scores.map(score => [score.total, score.discarded]),
+    [[60, false], [0, true], [0, true]]);
+  assert.deepEqual(preview.eligible, [], 'A preview cannot grant final eligibility');
+  assert.deepEqual(league(state), official);
+  assert.deepEqual(state, before);
+});
+test('worst-two preview retains one weekend on short schedules and uses existing discard tie-breaks', () => {
+  for (const [totals, omitted, retained] of [
+    [[], 0, 0], [[[10]], 0, 10], [[[10], [20]], 1, 20], [[[10], [20], [30]], 2, 30]
+  ]) {
+    const state = totals.length ? fixture(totals) : { ...emptyState(), teams: teams(1) };
+    const result = league(state, { worstTwoPreview: true });
+    assert.equal(result.discardCount, omitted);
+    assert.equal(result.rows[0].retained, retained);
+  }
+  const state = fixture([[50, 50, 50], [9, 6, 9], [1, 4, 1]]);
+  const result = league(state, { worstTwoPreview: true });
+  assert.deepEqual(result.rows.map(row => [row.team.name, row.rank]), [
+    ['Synthetic Team 1', 1], ['Synthetic Team 3', 1], ['Synthetic Team 2', 3]
+  ]);
+});
+test('preview PDF matches preview ranks and retained totals, labels every page and hides cross-mode movement', () => {
+  const state = fixture([[60, 40], [null, 40], [0, 40]]);
+  state.rounds.push({ ...round(3, [0, 300], state.teams), canceled: true },
+    { ...round(4, [0, 300], state.teams), qualifying: false });
+  const before = structuredClone(state), expected = league(state, { worstTwoPreview: true });
+  for (const audience of ['members', 'review']) {
+    const context = { worstTwoPreview: true, audience, format: 'latest' };
+    const model = leaderboardPDFModel(state, context), document = leaderboardPDFDocument(state, context);
+    assert.match(model.filename, /published-worst-two-preview-2026-11-21\.pdf$/);
+    assert.equal(model.format, 'detail', 'Preview always exports the current standings, not a historical/latest table');
+    assert.deepEqual(model.result, expected);
+    assert.match(document.info.title, /PROVISIONAL worst-two preview/);
+    assert.match(JSON.stringify(document.header()), /PROVISIONAL worst-two preview/);
+    assert.match(JSON.stringify(document.footer(1, 1)), /PROVISIONAL worst-two preview/);
+    const grid = document.content.find(block => block.table).table;
+    assert.deepEqual(grid.body.slice(2).map(row => [row[1].text, Number(row[audience === 'members' ? 5 : row.length - 1].text)]),
+      expected.rows.map(row => [row.team.name, row.retained]));
+    assert.match(JSON.stringify(document.content), /0 D/);
+    assert.doesNotMatch(JSON.stringify(document.content), /CANCELLED|EXCLUDED|300/);
+    if (audience === 'members') {
+      assert.deepEqual(grid.body.slice(2).map(row => row[0].text), ['1*', '2*']);
+      assert.match(JSON.stringify(document.footer(1, 1)), /no qualification implied/);
+    }
+  }
+  assert.deepEqual(state, before);
+  assert.doesNotMatch(leaderboardPDFModel(state).filename, /preview/);
+  assert.equal(leaderboardPDFModel(state).result.discardCount, 0);
+});
 function finalCard(team, index, total = 40, back9 = 20) {
   return { team: team.name, player: team.players[index], total, back9, back6: Math.min(12, back9), back3: Math.min(6, back9), back1: Math.min(2, back9) };
 }

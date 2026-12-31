@@ -16,6 +16,22 @@ Public results read `data/published.json`. Uploads and committee tools change on
 
 ## Weekly accumulated results
 
+### Worst-two preview
+
+On the Team leaderboard, tick **Preview without each team's worst two weekends**
+to rerank using retained points. This is provisional and view only: official
+settings, qualification, saved drafts and results are unchanged. Only active
+qualifying weekends count; missing cards contribute zero. Up to two lowest
+weekly team totals are marked D and omitted, always retaining at least one
+weekend when available. Existing discarded-score tie-breaks still apply.
+Weekly rank movement is hidden to avoid comparing different scoring modes.
+
+Both Team PDF buttons export the current preview with matching ranks, totals,
+D markers and an explicit provisional title and filename. Preview PDFs are
+generated on the device, so browser download restrictions may apply. Untick to
+restore the normal named published PDF; reloading also restores the official
+view. Other exports, Singles, Eclectic and final eligibility are unaffected.
+
 ### Round 6 publication
 
 Weekend 6, played on **12 and 13 December 2026** (`2026-12-12`), extends the

@@ -8,7 +8,7 @@
   <title>Blainroe Winter League 2026/2027</title>
   <link rel="icon" type="image/png" href="./blainroe-anni-logo.png">
   <link rel="stylesheet" href="./styles.css?v=20261122-5">
-  <script type="module" src="./app.js?v=20261129-1"></script>
+  <script type="module" src="./app.js?v=20261231-1"></script>
 </head>
 <body>
   <header class="brand">
@@ -40,6 +40,8 @@
     </nav>
     <section id="league-panel" role="tabpanel" aria-labelledby="tab-league">
       <div class="table-header"><h2 id="leaderboard-heading" tabindex="-1">Team leaderboard</h2><button id="member-team-pdf" type="button" disabled>Download Team standings PDF</button></div>
+      <label><input id="worst-two-preview" type="checkbox" aria-describedby="worst-two-help"> Preview without each team's worst two weekends</label>
+      <p id="worst-two-help" class="note">View only, not official qualification. Missing cards count as zero; cancelled and excluded weekends do not count. At least one active qualifying weekend is retained. The Team PDF follows this preview; other exports remain official.</p>
       <div id="results-empty" class="empty-state" hidden><h3 id="empty-heading">No results uploaded yet</h3><p id="empty-help">The committee will publish reviewed results here.</p></div>
       <p id="league-summary"></p>
       <p id="qualification-zone" class="note" hidden></p>
