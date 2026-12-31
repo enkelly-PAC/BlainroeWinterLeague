@@ -40,8 +40,15 @@
     </nav>
     <section id="league-panel" role="tabpanel" aria-labelledby="tab-league">
       <div class="table-header"><h2 id="leaderboard-heading" tabindex="-1">Team leaderboard</h2><button id="member-team-pdf" type="button" disabled>Download Team standings PDF</button></div>
-      <label><input id="worst-two-preview" type="checkbox" aria-describedby="worst-two-help"> Preview without each team's worst two weekends</label>
-      <p id="worst-two-help" class="note">View only, not official qualification. Missing cards count as zero; cancelled and excluded weekends do not count. At least one active qualifying weekend is retained. The Team PDF follows this preview; other exports remain official.</p>
+      <fieldset class="standings-view" aria-describedby="standings-view-help">
+        <legend>Choose your standings view</legend>
+        <div class="standings-view-options">
+          <label><input id="all-scores-view" type="radio" name="standings-view" checked><span><strong>All scores</strong><small>Standard team standings</small></span></label>
+          <label><input id="worst-two-preview" type="radio" name="standings-view"><span><strong>Worst 2 removed</strong><small>Recalculate totals and positions</small></span></label>
+        </div>
+        <p id="standings-view-help">Select a view above. The Team PDF matches your selected view.</p>
+      </fieldset>
+      <details class="standings-view-notes"><summary>How the worst-two preview works</summary><p id="worst-two-help" class="note">View only, not official qualification. Missing cards count as zero; cancelled and excluded weekends do not count. At least one active qualifying weekend is retained. The Team PDF follows this preview; other exports remain official.</p></details>
       <div id="results-empty" class="empty-state" hidden><h3 id="empty-heading">No results uploaded yet</h3><p id="empty-help">The committee will publish reviewed results here.</p></div>
       <p id="league-summary"></p>
       <p id="qualification-zone" class="note" hidden></p>

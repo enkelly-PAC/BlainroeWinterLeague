@@ -342,7 +342,7 @@ $('export-leaderboard-pdf').addEventListener('click', safely(() => exportTeamPDF
 $('member-team-pdf').addEventListener('click', safely(() => exportTeamPDF('detail')));
 $('pdf-format').value = 'detail';
 $('pdf-format').addEventListener('change', () => render());
-$('worst-two-preview').addEventListener('change', () => {
+for (const id of ['all-scores-view', 'worst-two-preview']) $(id).addEventListener('change', () => {
   worstTwoPreview = $('worst-two-preview').checked;
   tableSorts.delete('league-table');
   render();
@@ -582,6 +582,8 @@ function renderSingles(state) {
 function render() {
   const state = current(), officialResult = league(state);
   const result = worstTwoPreview ? league(state, { worstTwoPreview: true }) : officialResult;
+  $('all-scores-view').checked = !worstTwoPreview;
+  $('all-scores-view').disabled = pdfBusy;
   $('worst-two-preview').checked = worstTwoPreview;
   $('worst-two-preview').disabled = pdfBusy;
   $('leaderboard-heading').textContent = worstTwoPreview ? 'Team leaderboard: worst-two preview (provisional)' : 'Team leaderboard';
