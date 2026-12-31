@@ -1,4 +1,4 @@
-import { canonical, cumulativeSingles, isHeld, league, leagueMovement, playerKey, validateState } from './core.js?v=20261115-1';
+import { canonical, cumulativeSingles, isHeld, league, leagueMovement, playerKey, validateState } from './core.js?v=20261231-1';
 import { teamLabel, weekendCards } from './leaderboard-layout.js';
 
 const green = '#1a5e1a', pale = '#edf5ed', ink = '#1a2e1a';
@@ -32,29 +32,30 @@ function table(headers, rows, widths, headerRows = 1) {
   };
 }
 // Use the same engine and active-player rule as the visible team leaderboard.
-export function leaderboardPDFModel(state, { mode = 'published', saved = true, format = 'detail', audience = 'review' } = {}) {
+export function leaderboardPDFModel(state, { mode = 'published', saved = true, format = 'detail', audience = 'review', worstTwoPreview = false } = {}) {
   validateState(state);
   if (!state.teams.length) throw new Error('Register a team before exporting the leaderboard.');
   if (!['published', 'draft'].includes(mode)) throw new Error('Unknown leaderboard source.');
   if (!Object.hasOwn(formats, format)) throw new Error('Unknown PDF format.');
   if (!['review', 'members'].includes(audience)) throw new Error('Unknown PDF audience.');
-  const result = league(state);
+  if (worstTwoPreview) format = 'detail';
+  const result = league(state, { worstTwoPreview });
   const active = new Set(state.teams.flatMap(team =>
     team.players.filter(player => !isHeld(team, player)).map(canonical)));
   const hasResults = result.rounds.some(round => round.cards.some(card => active.has(playerKey(card.player, state.identityBindings))));
   if (audience === 'members' && !hasResults) throw new Error('Member PDF needs qualifying results matched to a team.');
   const through = result.rounds.filter(round => round.cards.length).at(-1)?.date || null;
-  const rounds = [...state.rounds].sort((a, b) => a.date.localeCompare(b.date));
+  const rounds = worstTwoPreview ? result.rounds : [...state.rounds].sort((a, b) => a.date.localeCompare(b.date));
   const source = mode === 'published' ? 'PUBLISHED' : saved ? 'DRAFT: saved on this device, not published' : 'DRAFT: not saved, not published';
-  const status = `${source} | ${state.settings.complete ? 'Qualification complete' : 'Provisional: qualification in progress'}`;
+  const status = `${source} | ${worstTwoPreview ? 'PROVISIONAL worst-two preview: view only, no qualification implied' : state.settings.complete ? 'Qualification complete' : 'Provisional: qualification in progress'}`;
   const unmatched = rounds.reduce((count, round) =>
     count + round.cards.filter(card => !active.has(playerKey(card.player, state.identityBindings))).length, 0);
   const sourceName = mode === 'draft' ? 'draft' : 'published';
   const latest = rounds.at(-1) || null;
   if (audience === 'members' && format === 'latest' && (!latest?.cards.length || latest.canceled || !latest.qualifying))
     throw new Error('Latest weekend has no active results for a member PDF.');
-  const filename = `blainroe-winter-league-2026-2027-${sourceName}-${format === 'detail' ? '' : `${format}-`}${format === 'latest' ? latest?.date || 'awaiting-results' : hasResults ? through : 'awaiting-results'}.pdf`;
-  return { result, rounds, hasResults, through, status, unmatched, filename, format, latest, audience,
+  const filename = `blainroe-winter-league-2026-2027-${sourceName}-${worstTwoPreview ? 'worst-two-preview-' : ''}${format === 'detail' ? '' : `${format}-`}${format === 'latest' ? latest?.date || 'awaiting-results' : hasResults ? through : 'awaiting-results'}.pdf`;
+  return { result, rounds, hasResults, through, status, unmatched, filename, format, latest, audience, worstTwoPreview,
     identityBindings: state.identityBindings || [], integrated: audience === 'members' && format === 'detail' };
 }
 
@@ -114,7 +115,7 @@ function latestTable(rows, model) {
 function integratedTables(state, rows, model) {
   const a3 = model.rounds.length > 3, capacity = a3 ? 10 : 3;
   const pageWidth = a3 ? 1190.55 : 841.89;
-  const movement = new Map(leagueMovement(state, model.result).rows.map(row => [row.team, row.places]));
+  const movement = new Map((model.worstTwoPreview ? [] : leagueMovement(state, model.result).rows).map(row => [row.team, row.places]));
   const boundaryRank = model.result.cutoffUnresolved ? rows[15].rank : null;
   const zone = row => row.rank === boundaryRank ? 'tied' : row.rank <= 16 ? 'top' : 'outside';
   const content = [];
@@ -140,7 +141,7 @@ function integratedTables(state, rows, model) {
       const marker = zone(row) === 'tied' ? '?' : zone(row) === 'top' ? '*' : '';
       const change = places === null ? 'New' : places === 0 ? '=' : `${places > 0 ? '+' : '-'}${Math.abs(places)}`;
       return [
-        cell(`${row.rank}${marker} ${change}`, { bold: true, alignment: 'center' }),
+        cell(`${row.rank}${marker}${model.worstTwoPreview ? '' : ` ${change}`}`, { bold: true, alignment: 'center' }),
         cell(row.team.name, { bold: true }),
         ...[0, 1, 2].map(index => cell(pdfPlayerName(row.team.players[index] || 'Vacant'))),
         cell(row.retained, { bold: true, alignment: 'center', color: green, fillColor: pale }),
@@ -235,10 +236,10 @@ function pdfDocumentFrame(state, context, logo, model, content) {
   const throughLabel = through ? `Qualifying results through weekend of ${dateLabel(through)}` : 'Awaiting qualifying results';
   const generated = (context.generatedAt || new Date()).toLocaleString('en-GB', { timeZone: 'Europe/Dublin', hour12: false });
   return {
-    info: { title: `Blainroe ${title}: ${formats[format]}: ${hasResults ? 'Team leaderboard' : 'Awaiting results'}`,
+    info: { title: `Blainroe ${title}: ${model.worstTwoPreview ? 'PROVISIONAL worst-two preview: ' : ''}${formats[format]}: ${hasResults ? 'Team leaderboard' : 'Awaiting results'}`,
       author: 'Blainroe Golf Club', subject: `${model.audience === 'members' ? throughLabel : `${status}. ${throughLabel}`}. Sponsored by Spirit Ford Wicklow.` },
     pageSize: compact && model.rounds.length > 3 ? 'A3' : 'A4', pageOrientation: 'landscape',
-    pageMargins: compact ? [20, 52, 20, 30] : [30, 80, 30, 39],
+    pageMargins: compact ? [20, model.worstTwoPreview ? 72 : 52, 20, model.worstTwoPreview ? 40 : 30] : [30, model.worstTwoPreview ? 110 : 80, 30, 39],
     defaultStyle: { font: 'Roboto', fontSize: compact ? 7.6 : 9, color: ink, lineHeight: compact ? 1 : 1.12 },
     header: () => ({
       margin: compact ? [20, 8, 20, 0] : [30, 16, 30, 0],
@@ -249,23 +250,29 @@ function pdfDocumentFrame(state, context, logo, model, content) {
           { width: '*', stack: [
             { text: 'BLAINROE GOLF CLUB', fontSize: compact ? 9 : 10, bold: true, color: green },
             { text: title, fontSize: compact ? 14 : 20, bold: true, color: green, margin: compact ? [0, 0, 0, 0] : [0, 2, 0, 2] },
-            { text: 'Proudly sponsored by Spirit Ford Wicklow', fontSize: compact ? 8 : 10 }
+            { text: 'Proudly sponsored by Spirit Ford Wicklow', fontSize: compact ? 8 : 10 },
+            ...(model.worstTwoPreview ? [
+              { text: status, bold: true, fontSize: 8 },
+              { text: `${model.result.discardCount} lowest team weekend total(s) omitted (D); ${model.result.rounds.length - model.result.discardCount} retained. Official results unchanged.`, fontSize: 8 }
+            ] : [])
           ] }
         ]
       }]
     }),
     footer: (page, pages) => ({
       ...(compact ? { stack: [
-        { text: `Bold: counting cards. NA: no card/held. 0: submitted zero. Overall: all qualifying rounds. + / -: places gained/lost; = unchanged; New: no prior rank.`,
+        { text: model.worstTwoPreview
+          ? 'PROVISIONAL worst-two preview. Overall: retained points. D: omitted weekend. Weekly rank movement hidden.'
+          : `Bold: counting cards. NA: no card/held. 0: submitted zero. Overall: all qualifying rounds. + / -: places gained/lost; = unchanged; New: no prior rank.`,
           fontSize: 6.5 },
-        { text: `${state.settings.complete ? '* Top 16 after qualification' : '* Provisional top 16; qualification not yet complete'}. ? Tied at cutoff: committee resolution required.${model.result.cutoffUnresolved ? ' No confirmed qualifiers.' : ''} C/X: cancelled/excluded. D: discarded.`,
+        { text: `${model.worstTwoPreview ? '* Provisional preview top 16 only; no qualification implied' : state.settings.complete ? '* Top 16 after qualification' : '* Provisional top 16; qualification not yet complete'}. ? Tied at cutoff: committee resolution required.${model.result.cutoffUnresolved ? ' No confirmed qualifiers.' : ''} C/X: cancelled/excluded. D: discarded.`,
           fontSize: 6.5 },
         { columns: [{ text: 'Blainroe Golf Club | Spirit Ford Wicklow', fontSize: 7, width: '*' },
           { text: `Page ${page} of ${pages}`, fontSize: 7, width: 'auto' }] }
       ], margin: [20, 4, 20, 0] } : {
       columns: [
         { text: model.audience === 'members' ? 'Blainroe Golf Club | Spirit Ford Wicklow' : `Blainroe Golf Club | Generated ${generated} (Ireland)`, width: '*', fontSize: 7.5 },
-        { text: `${model.audience === 'members' ? '' : `${context.mode === 'draft' ? 'DRAFT' : 'PUBLISHED'} | ${!state.settings.complete ? 'Provisional | ' : ''}`}Page ${page} of ${pages}`, width: 'auto', fontSize: 8, bold: true, color: green }
+        { text: `${model.worstTwoPreview ? 'PROVISIONAL worst-two preview | ' : model.audience === 'members' ? '' : `${context.mode === 'draft' ? 'DRAFT' : 'PUBLISHED'} | ${!state.settings.complete ? 'Provisional | ' : ''}`}Page ${page} of ${pages}`, width: 'auto', fontSize: 8, bold: true, color: green }
       ], margin: [30, 12, 30, 0] })
     }),
     content

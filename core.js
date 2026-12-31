@@ -410,9 +410,10 @@ export function cumulativeSinglesCSV(state) {
     ...rows.map(row => [row.rank, row.player, ...rounds.map(round => row.scores[round.date] ?? 'NA'), row.total])]
     .map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
-export function league(state) {
+export function league(state, { worstTwoPreview = false } = {}) {
   const rounds = state.rounds.filter(r => r.qualifying && !r.canceled).sort((a, b) => a.date.localeCompare(b.date));
-  const discardCount = state.settings.complete ? Math.min(state.settings.discardCount, Math.max(0, rounds.length - 1)) : 0;
+  const discardCount = worstTwoPreview || state.settings.complete
+    ? Math.min(worstTwoPreview ? 2 : state.settings.discardCount, Math.max(0, rounds.length - 1)) : 0;
   const rows = state.teams.map(team => {
     const scores = rounds.map(round => {
       const cards = new Map(round.cards.map(c => [playerKey(c.player, state.identityBindings), c.score]));
@@ -432,7 +433,7 @@ export function league(state) {
   rows.forEach((row, index) => { row.rank = previous && compare(previous, row) === 0 ? previous.rank : index + 1; previous = row; });
   const cutoffUnresolved = rows.length > 16 && rows[15].rank === rows[16].rank;
   const firstUnresolved = rows.length > 1 && rows[0].rank === rows[1].rank;
-  const eligible = cutoffUnresolved ? [] : rows.slice(0, 16).map(r => r.team.name);
+  const eligible = worstTwoPreview || cutoffUnresolved ? [] : rows.slice(0, 16).map(r => r.team.name);
   return { rows, rounds, discardCount, cutoffUnresolved, firstUnresolved, eligible };
 }
 export function leagueMovement(state, current = league(state)) {

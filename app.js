@@ -1,7 +1,7 @@
-import { MAX_BYTES, emptyState, canonical, playerKey, validateState, parseJSON, parseTeams, parseScores, classifyScoreCSV, parseFinal, importRound, weekendDate, league, singles, finalTable, csvCell, reportHTML, assignments, isHeld, rosterStatus, replaceTeams, editTeam, cumulativeSingles, cumulativeSinglesCSV, leagueMovement } from './core.js?v=20261115-1';
+import { MAX_BYTES, emptyState, canonical, playerKey, validateState, parseJSON, parseTeams, parseScores, classifyScoreCSV, parseFinal, importRound, weekendDate, league, singles, finalTable, csvCell, reportHTML, assignments, isHeld, rosterStatus, replaceTeams, editTeam, cumulativeSingles, cumulativeSinglesCSV, leagueMovement } from './core.js?v=20261231-1';
 import { readDraft, saveDraft, readBaseline, STORAGE_KEY, BASELINE_KEY } from './storage.js';
 import { synchroniseDraft, protectPublishedHistory } from './publication.js';
-import { createLeaderboardPDF, createSinglesPDF, leaderboardPDFModel } from './leaderboard-pdf.js?v=20261122-2';
+import { createLeaderboardPDF, createSinglesPDF, leaderboardPDFModel } from './leaderboard-pdf.js?v=20261231-1';
 import { publishedTeamPDFURL } from './published-pdf.js?v=20261129-1';
 import { weekendCards } from './leaderboard-layout.js';
 import { memberUpdate } from './member-update.js';
@@ -13,6 +13,7 @@ $('upload-panel').append($('results-upload'));
 let published = emptyState(), publishedReady = false, draft = null, mode = 'published', pending = null, storageBlocked = false, previewRevision = 0;
 let draftSaved = false;
 let pdfBusy = false;
+let worstTwoPreview = false;
 let publishedUpdatedAt = null;
 let eclecticData = null, eclecticError = 'Eclectic data is not available yet.';
 const singlesSelection = { published: null, draft: null };
@@ -310,18 +311,19 @@ async function exportTeamPDF(format) {
   if (pdfBusy) return;
   if (mode === 'published' && !publishedReady) throw new Error('Published results are unavailable. Refresh before exporting.');
   const state = structuredClone(current());
+  if (worstTwoPreview) format = 'detail';
   const hasCards = league(state).rounds.some(round => round.cards.some(card =>
     state.teams.some(team => team.players.some(player => !isHeld(team, player) && canonical(player) === playerKey(card.player, state.identityBindings)))));
   const latest = [...state.rounds].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
   const historicalLatest = format === 'latest' && (!latest?.cards.length || latest.canceled || !latest.qualifying);
-  const context = { mode, saved: draftSaved, format, audience: mode === 'published' && hasCards && !historicalLatest ? 'members' : 'review' };
+  const context = { mode, saved: draftSaved, format, worstTwoPreview, audience: mode === 'published' && hasCards && !historicalLatest ? 'members' : 'review' };
   pdfBusy = true;
   $('member-team-pdf').disabled = true;
   $('export-leaderboard-pdf').disabled = true;
   $('export-leaderboard-pdf').textContent = 'Preparing PDF...';
   message('Preparing your leaderboard PDF on this device...');
   try {
-    if (mode === 'published' && context.audience === 'members' && format === 'detail') {
+    if (!context.worstTwoPreview && mode === 'published' && context.audience === 'members' && format === 'detail') {
       const { filename } = leaderboardPDFModel(state, context);
       const url = await publishedTeamPDFURL(state, filename);
       const anchor = element('a'); anchor.href = url; anchor.download = filename;
@@ -340,6 +342,11 @@ $('export-leaderboard-pdf').addEventListener('click', safely(() => exportTeamPDF
 $('member-team-pdf').addEventListener('click', safely(() => exportTeamPDF('detail')));
 $('pdf-format').value = 'detail';
 $('pdf-format').addEventListener('change', () => render());
+$('worst-two-preview').addEventListener('change', () => {
+  worstTwoPreview = $('worst-two-preview').checked;
+  tableSorts.delete('league-table');
+  render();
+});
 $('export-singles-csv').addEventListener('click', safely(() => {
   if (mode === 'published' && !publishedReady) throw new Error('Published results are unavailable.');
   if (singlesSelection[mode]) throw new Error('Historical weekends are review only. Select cumulative standings to export.');
@@ -573,7 +580,11 @@ function renderSingles(state) {
     result.round ? 'No submitted individual cards for this weekend. No absent players or scores have been invented.' : 'Import weekend scores to see individual results, even before teams are registered.');
 }
 function render() {
-  const state = current(), result = league(state);
+  const state = current(), officialResult = league(state);
+  const result = worstTwoPreview ? league(state, { worstTwoPreview: true }) : officialResult;
+  $('worst-two-preview').checked = worstTwoPreview;
+  $('worst-two-preview').disabled = pdfBusy;
+  $('leaderboard-heading').textContent = worstTwoPreview ? 'Team leaderboard: worst-two preview (provisional)' : 'Team leaderboard';
   $('view-label').textContent = mode === 'draft' ? 'DRAFT: results on this device' : publishedReady ? 'PUBLISHED: club results' : 'Published data unavailable';
   $('last-updated').textContent = publishedUpdatedAt
     ? `Last updated: ${new Intl.DateTimeFormat('en-IE', {
@@ -596,15 +607,16 @@ function render() {
   const hasResults = result.rounds.some(round => round.cards.some(card => activePlayers.has(playerKey(card.player, state.identityBindings))));
   $('export-leaderboard-pdf').disabled = pdfBusy || !state.teams.length || (mode === 'published' && !publishedReady);
   $('member-team-pdf').disabled = $('export-leaderboard-pdf').disabled;
-  $('member-team-pdf').textContent = pdfBusy ? 'Preparing PDF...' : 'Download Team standings PDF';
+  $('member-team-pdf').textContent = pdfBusy ? 'Preparing PDF...' : worstTwoPreview ? 'Download worst-two preview PDF' : 'Download Team standings PDF';
   for (const id of ['member-update', 'member-team-csv', 'member-singles-csv'])
     $(id).disabled = !state.teams.length || (mode === 'published' && !publishedReady);
-  $('pdf-format').disabled = pdfBusy;
+  $('pdf-format').disabled = pdfBusy || worstTwoPreview;
   const pdfFormat = $('pdf-format').value;
   const pdfLabel = pdfFormat === 'latest' ? 'latest weekend results' : pdfFormat === 'detail' ? 'integrated Team standings' : 'member standings';
   $('export-leaderboard-pdf').textContent = pdfBusy ? 'Preparing PDF...' : `Export ${pdfLabel} PDF`;
   $('pdf-help').textContent = !state.teams.length || (mode === 'published' && !publishedReady)
     ? 'PDF export needs an available team list. Refresh published results or resume a valid draft.'
+    : worstTwoPreview ? 'Download the provisional worst-two preview with the displayed ranks, retained totals and discarded weekends. Generated on this device, not the official published PDF. Qualification and saved results are unchanged.'
     : `Download ${pdfLabel}. ${pdfFormat === 'latest' ? 'Latest dated imported weekend, including cancelled, excluded or empty weekends, clearly labelled.' :
       hasResults ? 'Official rank order and full season points, repeated for each readable weekend group.' : 'Registered team list, awaiting qualifying results (no invented ranks or totals).'} ${mode === 'draft' ? draftSaved ? 'Saved local draft, clearly marked DRAFT.' : 'Unsaved local results, clearly marked DRAFT: not saved.' : 'Published view; any saved local draft is not included.'} Nothing is published or sent to another service.`;
   $('results-empty').hidden = hasResults;
@@ -616,12 +628,15 @@ function render() {
   $('points-help').hidden = !hasResults;
   $('awaiting-teams').hidden = hasResults;
   $('league-table').hidden = !hasResults;
-  $('league-summary').textContent = hasResults
-    ? `${state.teams.length} teams. ${result.rounds.length} qualifying weekend${result.rounds.length === 1 ? '' : 's'}: ${result.rounds.map(round => round.date).join(', ')}.${state.settings.complete ? ` Qualification complete; ${result.discardCount} worst weekend(s) excluded from team points.` : ''}`
-    : `${state.teams.length} registered teams. Standings appear when qualifying results match the team list.`;
+  if (worstTwoPreview) $('export-leaderboard-pdf').textContent = pdfBusy ? 'Preparing PDF...' : 'Export worst-two preview PDF';
+  $('league-summary').textContent = (worstTwoPreview
+    ? `PROVISIONAL worst-two preview, view only. ${result.discardCount} lowest weekly team total(s) omitted per team; ${result.rounds.length - result.discardCount} retained. D marks omitted weekends. Official results and qualification are unchanged. Weekly rank movement is hidden in this mode. `
+    : '') + (hasResults
+    ? `${state.teams.length} teams. ${result.rounds.length} qualifying weekend${result.rounds.length === 1 ? '' : 's'}: ${result.rounds.map(round => round.date).join(', ')}.${!worstTwoPreview && state.settings.complete ? ` Qualification complete; ${result.discardCount} worst weekend(s) excluded from team points.` : ''}`
+    : `${state.teams.length} registered teams. Standings appear when qualifying results match the team list.`);
   const warnings = [];
   if (hasResults && state.settings.complete && result.firstUnresolved) warnings.push('First place remains tied after the configured tie hierarchy.');
-  if (hasResults && state.settings.complete && result.cutoffUnresolved) warnings.push('Top 16 cutoff needs a committee decision before final results can be entered.');
+  if (hasResults && state.settings.complete && !worstTwoPreview && result.cutoffUnresolved) warnings.push('Top 16 cutoff needs a committee decision before final results can be entered.');
   $('tie-warning').hidden = !warnings.length;
   $('tie-warning').textContent = warnings.join(' ');
   const rosterWarnings = state.teams.filter(t => t.players.length < 3 || t.notes || t.heldPlayers?.length);
@@ -629,19 +644,20 @@ function render() {
   $('team-review-summary').textContent = `${rosterWarnings.length} team entries need review`;
   $('roster-warning').textContent = `Standings do not confirm player eligibility. ${rosterWarnings.map(t => `${t.name}: ${rosterStatus(t)}`).join(' | ')}`;
   const roundCards = new Map(result.rounds.map(round => [round.date, round]));
-  const movement = leagueMovement(state, result);
+  const movement = worstTwoPreview ? { rows: [] } : leagueMovement(state, result);
   const rankChanges = new Map(movement.rows.map(row => [row.team, row.places]));
   const previousLabel = `Round ${result.rounds.length - 1}`;
   const boundaryRank = result.cutoffUnresolved ? result.rows[15].rank : null;
   const zone = row => row.rank === boundaryRank ? 'tied' : row.rank <= 16 ? 'top' : 'outside';
-  const zoneDetail = state.settings.complete ? 'Top 16 after qualification' : 'Provisional top 16; qualification not yet complete';
+  const zoneDetail = worstTwoPreview ? 'Provisional preview top 16 only; no qualification implied' :
+    state.settings.complete ? 'Top 16 after qualification' : 'Provisional top 16; qualification not yet complete';
   $('qualification-zone').hidden = !hasResults;
   $('qualification-zone').textContent = `${zoneDetail}.${result.cutoffUnresolved
     ? ' Tied at cutoff: the entire tied group is marked; committee resolution is required. No confirmed qualifiers.'
     : ' Top 16 badges mark the current qualifying zone, not player eligibility approval.'}`;
   const rankCell = row => {
     const places = rankChanges.get(row.team.name);
-    const comparison = places === null
+    const comparison = worstTwoPreview ? null : places === null
       ? { text: 'New', detail: 'No previous ranked qualifying round for comparison' }
       : places === 0
         ? { text: '=', detail: `Unchanged since ${previousLabel}` }
@@ -654,11 +670,13 @@ function render() {
   const teamCell = row => {
     const status = zone(row);
     return { ...displayCell(row.team.name, row.team.name), badge: status === 'outside' ? null :
-      status === 'tied' ? { text: 'Tied at cutoff', detail: 'Tied at cutoff; committee resolution required, no confirmed qualifiers' } :
-        { text: 'Top 16', detail: zoneDetail } };
+      status === 'tied' ? {
+        text: worstTwoPreview ? 'Provisional cutoff tie' : 'Tied at cutoff',
+        detail: `${worstTwoPreview ? 'Provisional preview: ' : ''}Tied at cutoff; committee resolution required, no confirmed qualifiers`
+      } : { text: worstTwoPreview ? 'Provisional top 16' : 'Top 16', detail: zoneDetail } };
   };
   const shortDate = date => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`));
-  table('league-table', `${mode === 'draft' ? 'Local draft' : 'Published'} team leaderboard`, [
+  table('league-table', `${mode === 'draft' ? 'Local draft' : 'Published'} team leaderboard${worstTwoPreview ? ': provisional worst-two preview' : ''}`, [
     { key: 'Rank', label: 'Rank', className: 'rank-column' },
     { key: 'Team', label: 'Team', className: 'team-column' },
     ...[1, 2, 3].map(player => ({ key: `Player ${player}`, label: `Player ${player}`, className: 'player-column' })),
@@ -697,9 +715,9 @@ function render() {
   const matched = new Set(state.teams.flatMap(t => t.players.filter(p => !isHeld(t, p)).map(canonical)));
   table('unassigned-table', 'Unassigned raw cards (including held names)', ['Weekend', 'Player', 'Net Stableford', 'Playing handicap (metadata)'], state.rounds.flatMap(r => r.cards.filter(c => !matched.has(playerKey(c.player, state.identityBindings))).map(c => [r.date, c.player, c.score, displayCell(c.handicap ?? 'Not supplied', c.handicap ?? null)])));
   const finals = finalTable(state);
-  $('final-summary').textContent = !state.settings.complete ? 'Final locked: qualification is not complete.' : result.cutoffUnresolved ? 'Final locked: unresolved top 16 cutoff.' : `Final open for ${result.eligible.length} eligible teams. Team total: ${state.settings.finalScoring === 'best2' ? 'best 2 cards (committee assumption)' : 'all 3 cards (committee-selected interpretation)'}. Countback: all 3 cards. Date: ${state.final?.date || 'awaiting confirmation'}.`;
+  $('final-summary').textContent = !state.settings.complete ? 'Final locked: qualification is not complete.' : officialResult.cutoffUnresolved ? 'Final locked: unresolved top 16 cutoff.' : `Final open for ${officialResult.eligible.length} eligible teams. Team total: ${state.settings.finalScoring === 'best2' ? 'best 2 cards (committee assumption)' : 'all 3 cards (committee-selected interpretation)'}. Countback: all 3 cards. Date: ${state.final?.date || 'awaiting confirmation'}.`;
   table('final-table', 'Final standings, no league carryover', ['Rank', 'Team', 'Cards / 3', 'Final total', 'Back 9', 'Back 6', 'Back 3', 'Back 1'], finals.map(r => [displayCell(r.rank ?? 'Unranked (missing cards)', r.rank), r.team.name, r.cards, displayCell(r.cards === 3 ? r.total : 'Pending', r.cards === 3 ? r.total : null), ...r.countback]));
-  $('final-template').disabled = !state.settings.complete || result.cutoffUnresolved || !result.eligible.length;
+  $('final-template').disabled = !state.settings.complete || officialResult.cutoffUnresolved || !officialResult.eligible.length;
   const settings = draft?.settings || state.settings;
   $('max-rounds').value = settings.maxRounds;
   $('discard-count').value = settings.discardCount;

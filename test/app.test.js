@@ -8,6 +8,17 @@ import { publicationThrough } from './publication-fixture.js';
 import { publishedPDFFingerprint } from '../published-pdf.js';
 import { leaderboardPDFModel } from '../leaderboard-pdf.js';
 
+const pdfMakeStub = {};
+function stubPDF(definitions) {
+  pdfMakeStub.createPdf = definition => {
+    definitions.push(definition);
+    return { getStream: () => Object.assign(new EventEmitter(), {
+      end() { this.emit('data', new TextEncoder().encode('%PDF-1.3\nsynthetic transport stub')); this.emit('end'); }
+    }) };
+  };
+  window.pdfMake = pdfMakeStub;
+}
+
 async function rosterFixture() {
   const state = JSON.parse(await readFile(new URL('../data/published.json', import.meta.url), 'utf8'));
   state.rounds = [];
@@ -23,6 +34,7 @@ async function workspace(t, source = null, published = emptyState(), baseline = 
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const nodes = new Map();
   const downloads = [];
+  const storageWrites = [];
   class Node {
     constructor(tagName = '') {
       this.tagName = tagName; this.attributes = new Map();
@@ -79,7 +91,9 @@ async function workspace(t, source = null, published = emptyState(), baseline = 
     removeEventListener: (event, listener) => windowListeners.off(event, listener),
     matchMedia: () => motion,
     localStorage: {
-    getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key)
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => { storageWrites.push(key); values.set(key, value); },
+    removeItem: key => { storageWrites.push(key); values.delete(key); }
   } };
   let derivedLoaded;
   let derivedReady = new Promise(resolve => { derivedLoaded = resolve; });
@@ -111,7 +125,7 @@ async function workspace(t, source = null, published = emptyState(), baseline = 
     await new Promise(resolve => setImmediate(resolve));
   }
   const contents = node => [node.textContent, ...node.children.map(contents)].join('\n');
-  return { $, values, preview, reload, contents, downloads, observers, motion, windowListeners,
+  return { $, values, storageWrites, preview, reload, contents, downloads, observers, motion, windowListeners,
     resize: () => windowListeners.emit('resize'), setPublished: state => { published = state; },
     setLastModified: value => { lastModified = value; }, setEclectic: data => { eclectic = data; } };
 }
@@ -688,12 +702,7 @@ test('main PDF download follows the visible published or saved draft and never e
     cards: [{ player: 'Paddy Daly', score: 29 }, { player: 'Timothy Cummins', score: 24 }] }];
   const { $, values, preview, downloads, setPublished } = await workspace(t, JSON.stringify(state), published);
   const definitions = [];
-  window.pdfMake = { createPdf: definition => {
-    definitions.push(definition);
-    return { getStream: () => Object.assign(new EventEmitter(), {
-      end() { this.emit('data', new TextEncoder().encode('%PDF-1.3\nsynthetic transport stub')); this.emit('end'); }
-    }) };
-  } };
+  stubPDF(definitions);
   assert.equal($('export-leaderboard-pdf').disabled, false);
   assert.equal($('pdf-format').value, 'detail');
   assert.equal($('export-leaderboard-pdf').textContent, 'Export integrated Team standings PDF');
@@ -804,6 +813,94 @@ test('published member Team download uses the named file and rejects a stale PDF
   assert.equal(downloads.length, count);
   assert.match($('status').textContent, /does not match/);
   assert.equal($('member-team-pdf').disabled, false);
+});
+
+test('worst-two toggle reranks, marks omitted totals, hides movement and exports that preview without writes', async t => {
+  const state = sortingFixture();
+  state.rounds = [0, 1, 2].map((index) => ({
+    date: ['2026-10-31', '2026-11-07', '2026-11-14'][index], name: `Synthetic round ${index + 1}`,
+    qualifying: true, canceled: false,
+    cards: [{ player: 'Alpha 10', score: index === 0 ? 60 : 0 }, { player: 'Alpha 2', score: 40 }]
+  }));
+  state.rounds.push({ date: '2026-11-21', name: 'Excluded weekend', qualifying: false, canceled: false,
+    cards: [{ player: 'Alpha 2', score: 300 }] },
+  { date: '2026-11-28', name: 'Cancelled weekend', qualifying: true, canceled: true,
+    cards: [{ player: 'Alpha 2', score: 300 }] });
+  const before = structuredClone(state);
+  const { $, downloads, storageWrites, values, reload } = await workspace(t, JSON.stringify(state), state, state);
+  const saved = new Map(values), definitions = [];
+  stubPDF(definitions);
+  assert.equal($('worst-two-preview').checked, false);
+  assert.equal(renderedTable($).rows[0][1], 'Team 2');
+  $('pdf-format').value = 'latest';
+  await $('pdf-format').emit('change');
+  await renderedTable($).buttons[1].emit('click');
+  $('worst-two-preview').checked = true;
+  await $('worst-two-preview').emit('change');
+  const view = renderedTable($);
+  assert.deepEqual(view.rows.map(row => [row[0], row[1], row[5]]),
+    [['1', 'Team 10', '60'], ['2', 'Team 2', '40'], ['3', 'Team 3', '0']]);
+  assert.equal(view.rows[0][13], '0 D');
+  assert.equal(view.rows[0][17], '0 D');
+  assert.equal(view.body.children[0].children[1].children[0].textContent, 'Provisional top 16');
+  assert.ok(view.body.children.every(row => row.children[0].children.length === 0));
+  assert.match($('league-summary').textContent, /PROVISIONAL worst-two preview.*2 lowest.*1 retained/);
+  assert.match($('qualification-zone').textContent, /Provisional preview top 16 only; no qualification implied/);
+  assert.equal($('pdf-format').disabled, true);
+  assert.equal($('final-template').disabled, true);
+  assert.match($('final-summary').textContent, /qualification is not complete/);
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    assert.doesNotMatch(String(url), /data\/pdfs/, 'Preview must not fetch the official static PDF');
+    return originalFetch(url, options);
+  };
+  for (const id of ['member-team-pdf', 'export-leaderboard-pdf']) {
+    await $(id).emit('click');
+    assert.match(downloads.at(-1).download, /published-worst-two-preview-2026-11-14.pdf$/);
+    assert.match(downloads.at(-1).href, /^blob:/);
+    const definition = definitions.at(-1), grid = definition.content.find(node => node.table).table;
+    assert.match(definition.info.title, /PROVISIONAL worst-two preview/);
+    assert.deepEqual(grid.body.slice(2).map(row => [row[1].text, row[5].text]),
+      view.rows.map(row => [row[1], row[5]]));
+  }
+  $('worst-two-preview').checked = false;
+  await $('worst-two-preview').emit('change');
+  assert.equal(renderedTable($).rows[0][1], 'Team 2');
+  assert.equal(renderedTable($).rows[0][5], '120');
+  assert.equal($('member-team-pdf').textContent, 'Download Team standings PDF');
+  assert.equal($('pdf-format').value, 'latest');
+  assert.equal($('pdf-format').disabled, false);
+  assert.ok(renderedTable($).body.children[0].children[0].children.length > 0);
+  assert.deepEqual(values, saved);
+  assert.deepEqual(storageWrites, []);
+  assert.deepEqual(state, before);
+  $('worst-two-preview').checked = true;
+  await $('worst-two-preview').emit('change');
+  await reload();
+  assert.equal($('worst-two-preview').checked, false, 'A fresh page defaults to official standings');
+});
+
+test('preview cutoff stays explicitly provisional after completion and cannot change final eligibility', async t => {
+  const state = cutoffFixture();
+  state.settings.complete = true;
+  state.settings.discardCount = 0;
+  const { $, setPublished, storageWrites } = await workspace(t, null, state);
+  const finalSummary = $('final-summary').textContent;
+  assert.equal($('final-template').disabled, false);
+  $('worst-two-preview').checked = true;
+  await $('worst-two-preview').emit('change');
+  assert.match($('qualification-zone').textContent, /^Provisional preview top 16 only/);
+  assert.equal($('final-template').disabled, false);
+  assert.equal($('final-summary').textContent, finalSummary);
+  assert.doesNotMatch($('league-summary').textContent, /Qualification complete/);
+  setPublished({ ...cutoffFixture(true), settings: state.settings });
+  await $('refresh').emit('click');
+  assert.match($('qualification-zone').textContent, /No confirmed qualifiers/);
+  const tied = renderedTable($).body.children.filter(row => row.className === 'cutoff-tie');
+  assert.equal(tied.length, 3);
+  assert.ok(tied.every(row => row.children[1].children[0].textContent === 'Provisional cutoff tie'));
+  assert.equal($('final-template').disabled, true);
+  assert.deepEqual(storageWrites, []);
 });
 
 test('PDF export is disabled with an explanation when no team list is available', async t => {
